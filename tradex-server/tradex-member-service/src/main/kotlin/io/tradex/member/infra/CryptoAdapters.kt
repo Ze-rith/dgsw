@@ -1,0 +1,54 @@
+package io.tradex.member.infra
+
+import io.tradex.member.port.PhoneNumberHasher
+import io.tradex.member.port.PiiCipher
+import java.security.SecureRandom
+import java.util.Base64
+import javax.crypto.Cipher
+import javax.crypto.Mac
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+import org.springframework.boot.context.properties.ConfigurationProperties
+
+@ConfigurationProperties(prefix = "tradex.member.crypto")
+data class MemberCryptoProperties(
+
+    val piiKeyBase64: String = "3q2+7wPQvL7yD5nB8kQxWm4t9JcAeUZR0oHs6fMignA=",
+
+    val phoneHmacKeyBase64: String = "cGhvbmUtaG1hYy1kZW1vLWtleS0zMmJ5dGVzLXBhZGRlZCE=",
+)
+
+class AesGcmPiiCipher(props: MemberCryptoProperties) : PiiCipher {
+    private val key = SecretKeySpec(Base64.getDecoder().decode(props.piiKeyBase64), "AES")
+    private val random = SecureRandom()
+
+    override fun encrypt(plaintext: String): String {
+        val iv = ByteArray(IV_LENGTH).also(random::nextBytes)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(TAG_BITS, iv))
+        val encrypted = cipher.doFinal(plaintext.toByteArray(Charsets.UTF_8))
+        return Base64.getEncoder().encodeToString(iv + encrypted)
+    }
+
+    override fun decrypt(ciphertext: String): String {
+        val decoded = Base64.getDecoder().decode(ciphertext)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, decoded.copyOfRange(0, IV_LENGTH)))
+        return String(cipher.doFinal(decoded.copyOfRange(IV_LENGTH, decoded.size)), Charsets.UTF_8)
+    }
+
+    companion object {
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val IV_LENGTH = 12
+        private const val TAG_BITS = 128
+    }
+}
+
+class HmacPhoneNumberHasher(props: MemberCryptoProperties) : PhoneNumberHasher {
+    private val key = SecretKeySpec(Base64.getDecoder().decode(props.phoneHmacKeyBase64), "HmacSHA256")
+
+    override fun hash(e164: String): String {
+        val mac = Mac.getInstance("HmacSHA256").apply { init(key) }
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(e164.toByteArray(Charsets.UTF_8)))
+    }
+}

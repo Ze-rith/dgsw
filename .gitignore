@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Env
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Build outputs
+build/
+out/
+target/
+dist/
+node_modules/
+
+# Logs
+*.log

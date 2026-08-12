@@ -1,0 +1,45 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Kotlin
+.kotlin/
+
+# IDE - IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# IDE - VS Code / Eclipse (STS)
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+
+# Build helper
+HELP.md
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+**/.DS_Store
+
+# Local secrets & environment
+.env
+.env.*
+!.env.example
+secrets/
+
+PLAN.md
+DECISIONS.md

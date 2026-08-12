@@ -1,0 +1,26 @@
+server:
+  port: ${TRADEX_REGISTRATION_PORT:8083}
+
+spring:
+  application:
+    name: tradex-registration
+  datasource:
+    url: ${TRADEX_DB_URL:jdbc:postgresql://localhost:55432/tradex}
+    username: ${TRADEX_DB_USERNAME:tradex}
+    password: ${TRADEX_DB_PASSWORD:tradex}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+tradex:
+  storage: ${TRADEX_STORAGE:POSTGRES}
+  cell-count: ${TRADEX_CELL_COUNT:3}
+  ontology-dir: ${TRADEX_ONTOLOGY_DIR:ontology}
+  table-prefix: tradex_registration_event_store
+  services:
+    auth-base-url: ${TRADEX_AUTH_BASE_URL:http://localhost:8081}
+    member-base-url: ${TRADEX_MEMBER_BASE_URL:http://localhost:8082}
